@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Eliminar mazo')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navbar}"></nav>
+<main class="container pb-5" style="max-width: 640px;">
+    <div class="card border-danger shadow-sm">
+        <div class="card-body">
+            <h1 class="h4 text-danger">¿Eliminar este mazo?</h1>
+            <p>Vas a eliminar <strong th:text="${mazo.titulo}">mazo</strong>
+                y sus <strong th:text="${#lists.size(mazo.tarjetas)}">0</strong> tarjetas.
+                También se borrará el progreso de los estudiantes en este mazo. Esta acción no se puede deshacer.</p>
+            <form th:action="@{/mazos/{id}/eliminar(id=${mazo.id})}" method="post" class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+                <a class="btn btn-outline-secondary" th:href="@{/mazos/{id}(id=${mazo.id})}">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+</body>
+</html>

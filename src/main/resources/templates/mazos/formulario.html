@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head(${titulo})}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navbar}"></nav>
+<main class="container pb-5" style="max-width: 720px;">
+    <h1 class="h3 mb-3" th:text="${titulo}">Mazo</h1>
+
+    <!-- El mismo formulario sirve para crear y para editar -->
+    <form th:action="@{${accion}}" th:object="${form}" method="post"
+          class="card card-body shadow-sm needs-validation" novalidate>
+        <div class="alert alert-danger" th:each="mensaje : ${#fields.globalErrors()}" th:text="${mensaje}">Error</div>
+
+        <div class="mb-3">
+            <label for="titulo" class="form-label">Título</label>
+            <input type="text" th:field="*{titulo}" class="form-control"
+                   th:classappend="${#fields.hasErrors('titulo')} ? 'is-invalid'" required maxlength="80">
+            <div class="invalid-feedback"
+                 th:text="${#fields.hasErrors('titulo')} ? ${#fields.errors('titulo')[0]} : 'Escribe un título de hasta 80 caracteres.'">Error</div>
+        </div>
+
+        <div class="mb-3">
+            <label for="ramo" class="form-label">Ramo</label>
+            <input type="text" th:field="*{ramo}" class="form-control"
+                   th:classappend="${#fields.hasErrors('ramo')} ? 'is-invalid'" required maxlength="60"
+                   placeholder="Ejemplo: Base de Datos">
+            <div class="invalid-feedback"
+                 th:text="${#fields.hasErrors('ramo')} ? ${#fields.errors('ramo')[0]} : 'Escribe el ramo (hasta 60 caracteres).'">Error</div>
+        </div>
+
+        <div class="mb-3">
+            <label for="descripcion" class="form-label">Descripción (opcional)</label>
+            <textarea th:field="*{descripcion}" class="form-control" rows="3" maxlength="500"
+                      th:classappend="${#fields.hasErrors('descripcion')} ? 'is-invalid'"></textarea>
+            <div class="invalid-feedback"
+                 th:text="${#fields.hasErrors('descripcion')} ? ${#fields.errors('descripcion')[0]} : 'Hasta 500 caracteres.'">Error</div>
+        </div>
+
+        <div class="mb-3">
+            <label for="estado" class="form-label">Estado</label>
+            <select th:field="*{estado}" class="form-select"
+                    th:classappend="${#fields.hasErrors('estado')} ? 'is-invalid'" required>
+                <option th:each="e : ${estados}" th:value="${e}" th:text="${e.etiqueta}">Estado</option>
+            </select>
+            <div class="form-text">Para publicar un mazo, primero debe tener al menos una tarjeta.</div>
+            <div class="invalid-feedback"
+                 th:text="${#fields.hasErrors('estado')} ? ${#fields.errors('estado')[0]} : 'Elige un estado.'">Error</div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary">Guardar</button>
+            <a class="btn btn-outline-secondary" th:href="@{/mazos}">Cancelar</a>
+        </div>
+    </form>
+</main>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+</body>
+</html>

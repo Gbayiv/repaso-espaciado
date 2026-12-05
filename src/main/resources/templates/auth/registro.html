@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Crear cuenta')}"></head>
+<body class="bg-light">
+<main class="container py-5" style="max-width: 480px;">
+    <h1 class="h3 mb-4 text-center">Crear cuenta</h1>
+
+    <form th:action="@{/registro}" th:object="${form}" method="post"
+          class="card card-body shadow-sm needs-validation" novalidate>
+        <div class="alert alert-danger" th:each="mensaje : ${#fields.globalErrors()}" th:text="${mensaje}">Error</div>
+
+        <div class="mb-3">
+            <label for="nombre" class="form-label">Nombre</label>
+            <input type="text" th:field="*{nombre}" class="form-control"
+                   th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'" required maxlength="80">
+            <div class="invalid-feedback"
+                 th:text="${#fields.hasErrors('nombre')} ? ${#fields.errors('nombre')[0]} : 'Escribe tu nombre.'">Error</div>
+        </div>
+
+        <div class="mb-3">
+            <label for="email" class="form-label">Correo</label>
+            <input type="email" th:field="*{email}" class="form-control"
+                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'" required maxlength="120">
+            <div class="invalid-feedback"
+                 th:text="${#fields.hasErrors('email')} ? ${#fields.errors('email')[0]} : 'Escribe un correo válido.'">Error</div>
+        </div>
+
+        <div class="mb-3">
+            <label for="password" class="form-label">Contraseña</label>
+            <input type="password" th:field="*{password}" class="form-control"
+                   th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'" required minlength="6" maxlength="60">
+            <div class="invalid-feedback"
+                 th:text="${#fields.hasErrors('password')} ? ${#fields.errors('password')[0]} : 'La contraseña debe tener entre 6 y 60 caracteres.'">Error</div>
+        </div>
+
+        <div class="mb-3">
+            <label for="rol" class="form-label">Rol</label>
+            <select th:field="*{rol}" class="form-select"
+                    th:classappend="${#fields.hasErrors('rol')} ? 'is-invalid'" required>
+                <option value="">Elige tu rol</option>
+                <option th:each="r : ${roles}" th:value="${r}" th:text="${r.etiqueta}">Rol</option>
+            </select>
+            <div class="invalid-feedback"
+                 th:text="${#fields.hasErrors('rol')} ? ${#fields.errors('rol')[0]} : 'Elige tu rol.'">Error</div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Crear cuenta</button>
+    </form>
+
+    <p class="text-center mt-3">¿Ya tienes cuenta? <a th:href="@{/login}">Inicia sesión</a></p>
+</main>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+</body>
+</html>

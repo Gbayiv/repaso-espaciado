@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Error inesperado')}"></head>
+<body class="bg-light">
+<main class="container py-5 text-center" style="max-width: 560px;">
+    <p class="display-4 fw-bold text-danger">500</p>
+    <h1 class="h4">Algo salió mal</h1>
+    <p class="text-muted">Ocurrió un error inesperado. Intenta de nuevo en unos segundos.</p>
+    <a class="btn btn-primary" th:href="@{/}">Volver al inicio</a>
+</main>
+</body>
+</html>

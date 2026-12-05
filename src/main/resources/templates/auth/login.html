@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Iniciar sesión')}"></head>
+<body class="bg-light">
+<main class="container py-5" style="max-width: 440px;">
+    <h1 class="h3 mb-1 text-center">Repaso Espaciado</h1>
+    <p class="text-muted text-center mb-4">Repasa cada concepto justo antes de olvidarlo.</p>
+
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <div class="alert alert-danger" th:if="${param.error}">Correo o contraseña incorrectos.</div>
+    <div class="alert alert-info" th:if="${param.salir}">Cerraste sesión correctamente.</div>
+
+    <form th:action="@{/login}" method="post" class="card card-body shadow-sm needs-validation" novalidate>
+        <div class="mb-3">
+            <label for="email" class="form-label">Correo</label>
+            <input type="email" id="email" name="email" class="form-control" required autofocus>
+            <div class="invalid-feedback">Escribe un correo válido.</div>
+        </div>
+        <div class="mb-3">
+            <label for="password" class="form-label">Contraseña</label>
+            <input type="password" id="password" name="password" class="form-control" required>
+            <div class="invalid-feedback">Escribe tu contraseña.</div>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Iniciar sesión</button>
+    </form>
+
+    <p class="text-center mt-3">¿No tienes cuenta? <a th:href="@{/registro}">Regístrate</a></p>
+</main>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+</body>
+</html>

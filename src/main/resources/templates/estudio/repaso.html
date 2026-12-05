@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Repaso')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navbar}"></nav>
+<main class="container pb-5" style="max-width: 720px;">
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <h1 class="h4 mb-3 text-break" th:text="${sesion.mazoTitulo}">Mazo</h1>
+
+    <!-- Hay una tarjeta para hoy: pregunta, respuesta oculta y autoevaluación -->
+    <div th:if="${sesion.tarjeta != null}">
+        <p class="text-muted" th:text="|Te quedan ${sesion.pendientes} tarjetas para hoy.|">Pendientes</p>
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <p class="small text-uppercase text-muted mb-1">Pregunta</p>
+                <p class="fs-5 text-break" th:text="${sesion.tarjeta.pregunta}">Pregunta</p>
+                <details>
+                    <summary class="btn btn-outline-primary">Mostrar respuesta</summary>
+                    <div class="mt-3">
+                        <p class="small text-uppercase text-muted mb-1">Respuesta</p>
+                        <p class="fs-5 text-break" th:text="${sesion.tarjeta.respuesta}">Respuesta</p>
+                        <p class="mb-2">¿Qué tan bien la recordaste?</p>
+                        <form th:action="@{/estudio/mazos/{id}/repaso(id=${sesion.mazoId})}" method="post"
+                              class="d-grid gap-2 d-sm-flex">
+                            <input type="hidden" name="tarjetaId" th:value="${sesion.tarjeta.id}">
+                            <button th:each="c : ${calificaciones}" type="submit" name="calificacion"
+                                    th:value="${c}" class="btn btn-outline-dark flex-fill"
+                                    th:text="${c.etiqueta}">Calificación</button>
+                        </form>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <!-- No quedan tarjetas para hoy -->
+    <div class="card shadow-sm text-center" th:if="${sesion.tarjeta == null}">
+        <div class="card-body py-5">
+            <p class="fs-4 mb-2">🎉 ¡Terminaste por hoy!</p>
+            <p class="text-muted" th:if="${sesion.proximaFecha != null}"
+               th:text="|Tu próximo repaso de este mazo es el ${#temporals.format(sesion.proximaFecha, 'dd-MM-yyyy')}.|">Próximo repaso</p>
+            <a class="btn btn-primary" th:href="@{/estudio}">Volver a los mazos</a>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+</body>
+</html>

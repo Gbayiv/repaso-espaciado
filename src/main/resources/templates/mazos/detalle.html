@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head(${mazo.titulo})}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navbar}"></nav>
+<main class="container pb-5">
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+        <div>
+            <h1 class="h3 mb-1 text-break" th:text="${mazo.titulo}">Título</h1>
+            <span class="badge" th:classappend="${mazo.estado.color}" th:text="${mazo.estado.etiqueta}">Estado</span>
+            <span class="text-muted ms-2" th:text="${mazo.ramo}">Ramo</span>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-primary" th:href="@{/mazos/{id}/editar(id=${mazo.id})}">Editar</a>
+            <a class="btn btn-outline-danger" th:href="@{/mazos/{id}/eliminar(id=${mazo.id})}">Eliminar</a>
+        </div>
+    </div>
+    <p class="mt-2" th:if="${mazo.descripcion}" th:text="${mazo.descripcion}">Descripción</p>
+    <p class="small text-muted"
+       th:text="|Autor: ${mazo.autor} · Creado: ${#temporals.format(mazo.creadoEn, 'dd-MM-yyyy HH:mm')} · Actualizado: ${#temporals.format(mazo.actualizadoEn, 'dd-MM-yyyy HH:mm')}|">Datos</p>
+
+    <div class="row g-4">
+        <!-- Tarjetas del mazo -->
+        <section class="col-12 col-lg-7">
+            <h2 class="h5" th:text="|Tarjetas (${#lists.size(mazo.tarjetas)})|">Tarjetas</h2>
+            <p class="text-muted" th:if="${#lists.isEmpty(mazo.tarjetas)}">
+                Este mazo aún no tiene tarjetas. Agrégalas a mano o genéralas con IA.</p>
+            <div class="list-group">
+                <div class="list-group-item" th:each="t, i : ${mazo.tarjetas}">
+                    <div class="d-flex justify-content-between gap-2">
+                        <div class="text-break">
+                            <p class="fw-semibold mb-1" th:text="|${i.count}. ${t.pregunta}|">Pregunta</p>
+                            <p class="mb-0 text-muted" th:text="${t.respuesta}">Respuesta</p>
+                        </div>
+                        <form th:action="@{/mazos/{id}/tarjetas/{tid}/eliminar(id=${mazo.id}, tid=${t.id})}"
+                              method="post" onsubmit="return confirm('¿Quitar esta tarjeta?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Quitar</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Agregar tarjeta a mano y generar tarjetas con IA -->
+        <section class="col-12 col-lg-5">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h2 class="h5">Agregar tarjeta</h2>
+                    <form th:action="@{/mazos/{id}/tarjetas(id=${mazo.id})}" th:object="${tarjetaForm}"
+                          method="post" class="needs-validation" novalidate>
+                        <div class="mb-3">
+                            <label for="pregunta" class="form-label">Pregunta</label>
+                            <textarea th:field="*{pregunta}" class="form-control" rows="2" required maxlength="300"
+                                      th:classappend="${#fields.hasErrors('pregunta')} ? 'is-invalid'"></textarea>
+                            <div class="invalid-feedback"
+                                 th:text="${#fields.hasErrors('pregunta')} ? ${#fields.errors('pregunta')[0]} : 'Escribe la pregunta (hasta 300 caracteres).'">Error</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="respuesta" class="form-label">Respuesta</label>
+                            <textarea th:field="*{respuesta}" class="form-control" rows="2" required maxlength="500"
+                                      th:classappend="${#fields.hasErrors('respuesta')} ? 'is-invalid'"></textarea>
+                            <div class="invalid-feedback"
+                                 th:text="${#fields.hasErrors('respuesta')} ? ${#fields.errors('respuesta')[0]} : 'Escribe la respuesta (hasta 500 caracteres).'">Error</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Agregar tarjeta</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-primary">
+                <div class="card-body">
+                    <h2 class="h5">✨ Generar tarjetas con IA</h2>
+                    <p class="small text-muted">Pega tus apuntes y la IA propondrá preguntas con sus respuestas.
+                        Luego revísalas y quita las que no sirvan. Usa textos de clase, nunca datos personales.</p>
+                    <form th:action="@{/mazos/{id}/ia(id=${mazo.id})}" th:object="${iaForm}"
+                          method="post" class="needs-validation" novalidate>
+                        <div class="mb-3">
+                            <label for="texto" class="form-label">Texto de apoyo</label>
+                            <textarea th:field="*{texto}" class="form-control" rows="5" required
+                                      minlength="50" maxlength="4000"
+                                      th:classappend="${#fields.hasErrors('texto')} ? 'is-invalid'"></textarea>
+                            <div class="invalid-feedback"
+                                 th:text="${#fields.hasErrors('texto')} ? ${#fields.errors('texto')[0]} : 'Pega un texto de entre 50 y 4000 caracteres.'">Error</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="cantidad" class="form-label">¿Cuántas tarjetas?</label>
+                            <select th:field="*{cantidad}" class="form-select">
+                                <option th:each="n : ${ {3, 5, 8} }" th:value="${n}" th:text="|${n} tarjetas|">5</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-outline-primary w-100">Generar con IA</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <a class="btn btn-link mt-3 px-0" th:href="@{/mazos}">← Volver a mis mazos</a>
+</main>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+</body>
+</html>

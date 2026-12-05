@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Mazos para repasar')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navbar}"></nav>
+<main class="container pb-5">
+    <h1 class="h3 mb-3">Mazos para repasar</h1>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+
+    <form th:action="@{/estudio}" method="get" class="row g-2 mb-4">
+        <div class="col-12 col-md-9">
+            <input type="search" name="texto" th:value="${texto}" class="form-control"
+                   placeholder="Buscar por título o ramo" aria-label="Buscar">
+        </div>
+        <div class="col-12 col-md-3 d-grid">
+            <button type="submit" class="btn btn-outline-primary">Buscar</button>
+        </div>
+    </form>
+
+    <p class="text-muted" th:if="${pagina.empty}">Todavía no hay mazos publicados.</p>
+
+    <div class="row g-3">
+        <div class="col-12 col-md-6 col-lg-4" th:each="m : ${pagina.content}">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 card-title text-break" th:text="${m.titulo}">Título</h2>
+                    <p class="card-text text-muted mb-1" th:text="${m.ramo}">Ramo</p>
+                    <p class="card-text small mb-0" th:text="|${m.cantidadTarjetas} tarjetas · Profesor(a): ${m.autor}|">Datos</p>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <a class="btn btn-sm btn-primary" th:href="@{/estudio/mazos/{id}/repaso(id=${m.id})}">Repasar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <nav class="mt-4" th:if="${pagina.totalPages > 1}" aria-label="Paginación">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${pagina.first} ? 'disabled'">
+                <a class="page-link" th:href="@{/estudio(page=${pagina.number - 1}, texto=${texto})}">Anterior</a>
+            </li>
+            <li class="page-item disabled">
+                <span class="page-link" th:text="|Página ${pagina.number + 1} de ${pagina.totalPages}|">Página</span>
+            </li>
+            <li class="page-item" th:classappend="${pagina.last} ? 'disabled'">
+                <a class="page-link" th:href="@{/estudio(page=${pagina.number + 1}, texto=${texto})}">Siguiente</a>
+            </li>
+        </ul>
+    </nav>
+</main>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+</body>
+</html>
