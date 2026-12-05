@@ -1,0 +1,4 @@
+# Fija los saltos de línea de los scripts de Maven Wrapper
+# para que funcionen en cualquier sistema operativo.
+/mvnw text eol=lf
+*.cmd text eol=crlf
